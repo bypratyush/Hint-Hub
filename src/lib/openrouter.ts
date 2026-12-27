@@ -221,12 +221,6 @@ ${userMessage}
 
       const response = await fetch(OPENROUTER_API_URL, fetchOptions);
 
-      // Log response body for debugging 402 errors
-      if (response.status === 402) {
-        const errorBody = await response.text();
-        console.error("402 Error Response Body:", errorBody);
-      }
-
       if (response.status === 429) {
         // Rate limited - wait longer and retry
         const retryAfter = response.headers.get('Retry-After');
@@ -248,7 +242,6 @@ ${userMessage}
         } else if (response.status === 401) {
           throw new Error("Invalid API key. Please check your configuration.");
         } else if (response.status === 402) {
-          const errorData = await response.json().catch(() => ({}));
           const errorMessage = errorData.error?.message || "Payment required";
           throw new Error(`Payment required (402): ${errorMessage}. This usually means insufficient credits or usage limits. Check your OpenRouter account at https://openrouter.ai/account`);
         } else if (response.status === 403) {
