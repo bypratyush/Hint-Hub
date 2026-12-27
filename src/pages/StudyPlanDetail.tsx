@@ -23,6 +23,7 @@ const StudyPlanDetail = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [studyPlan, setStudyPlan] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
@@ -83,6 +84,7 @@ const StudyPlanDetail = () => {
 
   useEffect(() => {
     const loadPlanWithProgress = async () => {
+      setIsLoading(true);
       const plan = studyPlans.find(p => p.id === parseInt(planId || "0"));
       if (plan) {
         try {
@@ -100,6 +102,7 @@ const StudyPlanDetail = () => {
           setStudyPlan(plan); // Fallback to plan without progress
         }
       }
+      setIsLoading(false);
     };
     
     loadPlanWithProgress();
@@ -162,6 +165,10 @@ const StudyPlanDetail = () => {
     };
     return colors[category as keyof typeof colors] || "bg-muted";
   };
+
+  if (isLoading) {
+    return <p className="p-8 text-center text-muted-foreground">Loading study plan...</p>;
+  }
 
   if (!studyPlan) {
     return (
